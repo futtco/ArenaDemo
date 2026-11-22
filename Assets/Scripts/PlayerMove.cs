@@ -23,6 +23,9 @@ public class PlayerMove : MonoBehaviour
     private Animator animator;
     private static readonly int speedHash = Animator.StringToHash("speed");
 
+    public bool IsRolling{get;set;}
+    public Vector2 MoveInput => moveInput;
+
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -42,6 +45,9 @@ public class PlayerMove : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if(IsRolling)
+           return;
+           
         Vector2 targetVelocity = moveInput * moveSpeed;
         float rate = moveInput.sqrMagnitude > 0.01f ? acceleration : deceleration;
 

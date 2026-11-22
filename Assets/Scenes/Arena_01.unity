@@ -424,6 +424,10 @@ PrefabInstance:
       propertyPath: shootInterval
       value: 0.2
       objectReference: {fileID: 0}
+    - target: {fileID: 6514870697773606673, guid: d91e0725b667e084f9d5fdeb616bf6b5, type: 3}
+      propertyPath: rotationOffset
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 6995882716752216678, guid: d91e0725b667e084f9d5fdeb616bf6b5, type: 3}
       propertyPath: m_Name
       value: neo
@@ -431,8 +435,58 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6995882716752216678, guid: d91e0725b667e084f9d5fdeb616bf6b5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 823134052}
   m_SourcePrefab: {fileID: 100100000, guid: d91e0725b667e084f9d5fdeb616bf6b5, type: 3}
+--- !u!1 &823134043 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6995882716752216678, guid: d91e0725b667e084f9d5fdeb616bf6b5, type: 3}
+  m_PrefabInstance: {fileID: 823134042}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &823134045 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6514870697773606673, guid: d91e0725b667e084f9d5fdeb616bf6b5, type: 3}
+  m_PrefabInstance: {fileID: 823134042}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 823134043}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae8c179de01c7c848bbf6c8e45bd8151, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!50 &823134049 stripped
+Rigidbody2D:
+  m_CorrespondingSourceObject: {fileID: 5167221722087229208, guid: d91e0725b667e084f9d5fdeb616bf6b5, type: 3}
+  m_PrefabInstance: {fileID: 823134042}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &823134050 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: -3082646968217963816, guid: d91e0725b667e084f9d5fdeb616bf6b5, type: 3}
+  m_PrefabInstance: {fileID: 823134042}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &823134052
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 823134043}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3bc83ebd3c6630c4a8a41286f9ceb508, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  rb: {fileID: 823134049}
+  playerMove: {fileID: 823134045}
+  animator: {fileID: 823134050}
+  rollSpeed: 5
+  rollMoveDuration: 0.38
+  rollDuration: 0.833
+  rollCooldown: 0.85
+  invincibleStart: 0.1
+  invincibleEnd: 0.6
 --- !u!1 &2137293025
 GameObject:
   m_ObjectHideFlags: 0

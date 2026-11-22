@@ -74,13 +74,9 @@ public class PlayerShoot : MonoBehaviour
             return;
         }
 
-        animator.CrossFade(
-            shootState,
-            transitionDuration
-        );
+        animator.CrossFade(shootState,transitionDuration);
     }
 
-    // attack_do 动画事件：真正发射子弹
     public void ShootBullet()
     {
         if (!isShooting)
