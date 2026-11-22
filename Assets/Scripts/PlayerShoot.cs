@@ -19,9 +19,12 @@ public class PlayerShoot : MonoBehaviour
     private bool isShooting;
     private float nextShootTime;
 
+    private Health playerHealth;
+
     private void Awake()
     {
         animator = GetComponentInChildren<Animator>();
+        playerHealth = GetComponent<Health>();
     }
 
     private void Update()
@@ -92,9 +95,9 @@ public class PlayerShoot : MonoBehaviour
 
         Bullet bulletScript = bullet.GetComponent<Bullet>();
 
-        if (bulletScript != null)
+        if(bulletScript != null && playerHealth != null)
         {
-            bulletScript.Launch(muzzle.right);
+            bulletScript.Launch(muzzle.right,playerHealth.Faction,gameObject);
         }
 
         nextShootTime = Time.time + shootInterval;
