@@ -227,7 +227,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7f74d2705af4576478b9220261b19c16, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  target: {fileID: 0}
+  target: {fileID: 823134051}
   smoothTime: 0.08
   holdThreshold: 0.01
 --- !u!1 &720434489
@@ -417,6 +417,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d91e0725b667e084f9d5fdeb616bf6b5, type: 3}
+--- !u!4 &823134051 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 752184800225424142, guid: d91e0725b667e084f9d5fdeb616bf6b5, type: 3}
+  m_PrefabInstance: {fileID: 823134042}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &2137293025
 GameObject:
   m_ObjectHideFlags: 0
@@ -559,6 +564,18 @@ PrefabInstance:
       propertyPath: m_Name
       value: outuzhe
       objectReference: {fileID: 0}
+    - target: {fileID: 1683084958500174181, guid: eed1a8d71c7d09541ad87c560b01c81b, type: 3}
+      propertyPath: maxHealth
+      value: 50
+      objectReference: {fileID: 0}
+    - target: {fileID: 3212655777919885385, guid: eed1a8d71c7d09541ad87c560b01c81b, type: 3}
+      propertyPath: m_BodyType
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3212655777919885385, guid: eed1a8d71c7d09541ad87c560b01c81b, type: 3}
+      propertyPath: m_CollisionDetection
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3893466726719094113, guid: eed1a8d71c7d09541ad87c560b01c81b, type: 3}
       propertyPath: m_LocalPosition.x
       value: -5.38
@@ -600,20 +617,8 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6319494032995069525, guid: eed1a8d71c7d09541ad87c560b01c81b, type: 3}
-      propertyPath: m_Size.x
-      value: 1.2687325
-      objectReference: {fileID: 0}
-    - target: {fileID: 6319494032995069525, guid: eed1a8d71c7d09541ad87c560b01c81b, type: 3}
-      propertyPath: m_Size.y
-      value: 1.4253263
-      objectReference: {fileID: 0}
-    - target: {fileID: 6319494032995069525, guid: eed1a8d71c7d09541ad87c560b01c81b, type: 3}
-      propertyPath: m_Offset.x
-      value: 0.21353698
-      objectReference: {fileID: 0}
-    - target: {fileID: 6319494032995069525, guid: eed1a8d71c7d09541ad87c560b01c81b, type: 3}
-      propertyPath: m_Offset.y
-      value: 0.021353722
+      propertyPath: m_Enabled
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -628,25 +633,25 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 60307389900253438, guid: 74996f32761b2a94f9e036dc2e74a286, type: 3}
+      propertyPath: maxHealth
+      value: 50
+      objectReference: {fileID: 0}
+    - target: {fileID: 3137881929661755765, guid: 74996f32761b2a94f9e036dc2e74a286, type: 3}
+      propertyPath: m_BodyType
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3137881929661755765, guid: 74996f32761b2a94f9e036dc2e74a286, type: 3}
+      propertyPath: m_CollisionDetection
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5113658523868874799, guid: 74996f32761b2a94f9e036dc2e74a286, type: 3}
       propertyPath: m_Name
       value: bianyi_ganranzhe_sanjieduan
       objectReference: {fileID: 0}
     - target: {fileID: 6230062575978062031, guid: 74996f32761b2a94f9e036dc2e74a286, type: 3}
-      propertyPath: m_Size.x
-      value: 1.209135
-      objectReference: {fileID: 0}
-    - target: {fileID: 6230062575978062031, guid: 74996f32761b2a94f9e036dc2e74a286, type: 3}
-      propertyPath: m_Size.y
-      value: 1.9642327
-      objectReference: {fileID: 0}
-    - target: {fileID: 6230062575978062031, guid: 74996f32761b2a94f9e036dc2e74a286, type: 3}
-      propertyPath: m_Offset.x
-      value: 0.24294424
-      objectReference: {fileID: 0}
-    - target: {fileID: 6230062575978062031, guid: 74996f32761b2a94f9e036dc2e74a286, type: 3}
-      propertyPath: m_Offset.y
-      value: -0.05252874
+      propertyPath: m_Enabled
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6770112462220741690, guid: 74996f32761b2a94f9e036dc2e74a286, type: 3}
       propertyPath: m_LocalPosition.x
@@ -701,6 +706,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 3807105935701600952, guid: 243d182fdad5a6f42b9c5f6281f871a4, type: 3}
+      propertyPath: maxHealth
+      value: 50
+      objectReference: {fileID: 0}
     - target: {fileID: 4824032803256233157, guid: 243d182fdad5a6f42b9c5f6281f871a4, type: 3}
       propertyPath: m_Name
       value: chushouguai
@@ -745,17 +754,17 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 9206900550502862255, guid: 243d182fdad5a6f42b9c5f6281f871a4, type: 3}
-      propertyPath: m_Size.x
-      value: 1.7582631
+    - target: {fileID: 7664508631256998385, guid: 243d182fdad5a6f42b9c5f6281f871a4, type: 3}
+      propertyPath: m_BodyType
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7664508631256998385, guid: 243d182fdad5a6f42b9c5f6281f871a4, type: 3}
+      propertyPath: m_CollisionDetection
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 9206900550502862255, guid: 243d182fdad5a6f42b9c5f6281f871a4, type: 3}
-      propertyPath: m_Size.y
-      value: 1.7582631
-      objectReference: {fileID: 0}
-    - target: {fileID: 9206900550502862255, guid: 243d182fdad5a6f42b9c5f6281f871a4, type: 3}
-      propertyPath: m_Offset.x
-      value: 0.11161995
+      propertyPath: m_Enabled
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class PlayerShoot : MonoBehaviour
@@ -10,6 +8,8 @@ public class PlayerShoot : MonoBehaviour
 
     [SerializeField] private float transitionDuration = 0.05f;
 
+    [SerializeField] private float maxStopDelay = 0.5f;
+
     [SerializeField] private string preState = "neo2_attack_pre";
     [SerializeField] private string shootState = "neo2_attack_do";
     [SerializeField] private string endState = "neo2_attack_end";
@@ -17,6 +17,12 @@ public class PlayerShoot : MonoBehaviour
     private Animator animator;
 
     private bool isShooting;
+
+    private bool shotPending;
+
+    private bool wantStop;
+    private float stopRequestTime;
+
     private float nextShootTime;
 
     private Health playerHealth;
@@ -29,21 +35,21 @@ public class PlayerShoot : MonoBehaviour
 
     private void Update()
     {
-        // 第一次按下鼠标：开始举枪
         if (Input.GetMouseButtonDown(0))
-        {
-            StartShooting();
-        }
+            OnFirePressed();
 
-        // 松开鼠标：开始收枪
         if (Input.GetMouseButtonUp(0))
-        {
-            StopShooting();
-        }
+            OnFireReleased();
+
+        if (wantStop && Time.time - stopRequestTime > maxStopDelay)
+            FinishShooting();
     }
 
-    private void StartShooting()
+    private void OnFirePressed()
     {
+        shotPending = true;
+        wantStop = false;
+
         if (isShooting)
             return;
 
@@ -51,63 +57,84 @@ public class PlayerShoot : MonoBehaviour
 
         if (animator != null)
         {
-            animator.CrossFade(preState,transitionDuration);
+            animator.CrossFade(preState, transitionDuration);
         }
     }
 
-    private void StopShooting()
+    private void OnFireReleased()
     {
-        if (!isShooting)
+        if (!isShooting && !shotPending)
             return;
 
-        isShooting = false;
+        if (shotPending)
+        {
+            wantStop = true;
+            stopRequestTime = Time.time;
+            return;
+        }
+
+        FinishShooting();
+    }
+
+    public void OnAttackReady()
+    {
+        if (!isShooting && !shotPending)
+        {
+            FinishShooting();
+            return;
+        }
 
         if (animator != null)
         {
-            animator.CrossFade(endState,transitionDuration);
+            animator.CrossFade(shootState, transitionDuration);
         }
-    }
-
-    // attack_pre 动画事件：举枪完成
-    public void OnAttackReady()
-    {
-        if (!isShooting)
-        {
-            StopShootingAnimation();
-            return;
-        }
-
-        animator.CrossFade(shootState,transitionDuration);
     }
 
     public void ShootBullet()
     {
-        if (!isShooting)
-            return;
-
         if (Time.time < nextShootTime)
             return;
 
-        if (bulletPrefab == null || muzzle == null)
+        if (!isShooting && !shotPending)
             return;
 
-        GameObject bullet = Instantiate(bulletPrefab,muzzle.position,muzzle.rotation);
+        if (bulletPrefab == null || muzzle == null || playerHealth == null)
+        {
+            shotPending = false;
+
+            if (wantStop)
+                FinishShooting();
+
+            return;
+        }
+
+        GameObject bullet = Instantiate(bulletPrefab, muzzle.position, muzzle.rotation);
 
         Bullet bulletScript = bullet.GetComponent<Bullet>();
 
-        if(bulletScript != null && playerHealth != null)
+        if (bulletScript != null)
         {
-            bulletScript.Launch(muzzle.right,playerHealth.Faction,gameObject);
+            bulletScript.Launch(muzzle.right, playerHealth.Faction, gameObject);
         }
 
+        shotPending = false;
         nextShootTime = Time.time + shootInterval;
+
+        if (wantStop)
+        {
+            FinishShooting();
+        }
     }
 
-    private void StopShootingAnimation()
+    private void FinishShooting()
     {
+        isShooting = false;
+        shotPending = false;
+        wantStop = false;
+
         if (animator != null)
         {
-            animator.CrossFade(endState,transitionDuration);
+            animator.CrossFade(endState, transitionDuration);
         }
     }
 }
