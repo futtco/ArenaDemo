@@ -20,10 +20,14 @@ public class PlayerMove : MonoBehaviour
 
     private Camera mainCamera;
 
+    private Animator animator;
+    private static readonly int speedHash = Animator.StringToHash("speed");
+
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         mainCamera = Camera.main;
+        animator = GetComponent<Animator>();
     }
 
     private void Update()
@@ -45,6 +49,11 @@ public class PlayerMove : MonoBehaviour
 
         rb.rotation = targetAngle;
         rb.angularVelocity = 0f;
+
+        if (animator != null)
+        {
+            animator.SetFloat(speedHash, rb.velocity.magnitude / Mathf.Max(moveSpeed, 0.01f), 0.1f, Time.fixedDeltaTime);
+        }
     }
 
     private void HandleFacing()
