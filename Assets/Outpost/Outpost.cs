@@ -24,23 +24,31 @@ public partial class Outpost : MonoBehaviour
     int kills, hp = 100, stress, serial, tick, shots;
     const float Step = 1f / 60;
     const int Target = 30;
-    Font font;
-    float fps;
     Pack pack;
     Camera cam;
     Field map = new Field();
+    class Mob
+    {
+        public Vector2 p, face, force, dir, move;
+        public int kind, hp, index;
+        public float cooldown, wind, flash, age;
+        public Mob next;
+        public View view;
+    }
     class Bolt
     {
         public Vector2 p, v; public bool hostile; public float life;
     }
+    readonly List<Mob> mobs = new List<Mob>();
     readonly List<Bolt> bolts = new List<Bolt>();
+    readonly Mob[] heads = new Mob[Field.N];
+    readonly int[] nearby = { 0, 1, -1, Field.W, -Field.W, Field.W + 1, Field.W - 1, 1 - Field.W, -1 - Field.W };
     void Start()
     {
         cam = Camera.main;
         QualitySettings.vSyncCount = 0;
         Application.targetFrameRate = 120;
         SetupArt();
-        Begin(0);
         try
         {
             pack = new Pack("outpost");
@@ -54,6 +62,9 @@ public partial class Outpost : MonoBehaviour
     }
     void Begin(int n)
     {
+        foreach (var m in mobs)
+            Release(m);
+        mobs.Clear();
         bolts.Clear();
         fx.Clear();
         player = velocity = input = center = Vector2.zero;
@@ -67,6 +78,40 @@ public partial class Outpost : MonoBehaviour
         kills = serial = tick = shots = 0;
         stress = n;
         mode = Mode.Play;
+        for (int i = 0; i < (n == 0 ? 6 : n); i++)
+            Spawn();
+    }
+    void Spawn()
+    {
+        int start = Random.Range(0, map.floor.Count);
+        for (int i = 0; i < map.floor.Count; i++)
+        {
+            Vector2 p = Field.Point(map.floor[(start + i) % map.floor.Count]);
+            float d = (p - player).sqrMagnitude;
+            if (d < 25 || stress == 0 && d > 115)
+                continue;
+            bool free = true;
+            foreach (var other in mobs)
+                if ((p - other.p).sqrMagnitude < .85f)
+                {
+                    free = false;
+                    break;
+                }
+            if (!free)
+                continue;
+            int kind = serial++ % 4 == 2 ? 2 : 1;
+            mobs.Add(new Mob { p = p, kind = kind, hp = kind == 1 ? 3 : 2, index = serial, face = (player - p).normalized, cooldown = .55f });
+            return;
+        }
+    }
+    void OnApplicationFocus(bool focus)
+    {
+        if (!focus && mode == Mode.Play)
+        {
+            mode = Mode.Pause;
+            locked = true;
+            buffer = 0;
+        }
     }
     void Update()
     {
@@ -75,6 +120,23 @@ public partial class Outpost : MonoBehaviour
         float dt = Time.unscaledDeltaTime;
         fps = Mathf.Lerp(fps, 1 / Mathf.Max(dt, .0001f), .07f);
         {
+            if (Input.GetKeyDown(KeyCode.B) || Input.GetKeyDown(KeyCode.Tab))
+            {
+                bag = !bag;
+                locked = true;
+            }
+            else if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                if (bag)
+                    bag = false;
+                else if (mode == Mode.Play)
+                    mode = Mode.Pause;
+                else if (mode == Mode.Pause)
+                    mode = Mode.Play;
+                locked = true;
+            }
+            if (Input.GetKeyDown(KeyCode.F3))
+                Application.targetFrameRate = Application.targetFrameRate == 120 ? 30 : Application.targetFrameRate == 30 ? 60 : 120;
             input = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")).normalized;
             if (!Input.GetMouseButton(0))
                 locked = false;
@@ -88,7 +150,7 @@ public partial class Outpost : MonoBehaviour
             if (mode == Mode.Play && !bag && Input.GetKeyDown(KeyCode.Space))
                 buffer = .12f;
         }
-        Cursor.visible = true;
+        Cursor.visible = bag || mode != Mode.Play;
         if (!bag && mode == Mode.Play)
         {
             carry += Mathf.Min(dt, .25f);
@@ -146,13 +208,136 @@ public partial class Outpost : MonoBehaviour
                 Burst(player + aim * 1.34f, gold, 4);
             }
         }
-        Projectiles();
+        if (!won)
+        {
+            if (stress > 0)
+            {
+                if (mobs.Count < stress)
+                    Spawn();
+            }
+            else if ((spawn -= Step) <= 0 && mobs.Count < 18)
+            {
+                Spawn();
+                spawn = Mathf.Max(.52f, 1.18f - clock * .015f);
+            }
+            Think();
+            if (hp > 0)
+                Projectiles();
+            if (stress > 0)
+                for (int missing = stress - mobs.Count; missing > 0; missing--)
+                    Spawn();
+            if (stress == 0 && kills >= Target && hp > 0)
+            {
+                won = true;
+                ending = 8;
+                foreach (var m in mobs)
+                    Release(m);
+                mobs.Clear();
+                bolts.Clear();
+            }
+        }
+        else if ((ending -= Step) <= 0)
+        {
+            mode = Mode.End;
+            ending = 0;
+        }
         for (int i = fx.Count - 1; i >= 0; i--)
         {
             var f = fx[i];
             f.p += f.v * Step;
             if ((f.life -= Step) <= 0)
                 fx.RemoveAt(i);
+        }
+    }
+    static Vector2 Repel(Mob a, Mob b)
+    {
+        float x = a.p.x - b.p.x, y = a.p.y - b.p.y;
+        float sq = x * x + y * y;
+        if (sq >= .81f)
+            return Vector2.zero;
+        if (sq < .000001f)
+            return a.index > b.index ? Vector2.up : Vector2.down;
+        float dist = Mathf.Sqrt(sq);
+        return new Vector2(x, y) * ((.9f - dist) * 15 / dist);
+    }
+    void Think()
+    {
+        map.Route(player);
+        System.Array.Clear(heads, 0, heads.Length);
+        foreach (var m in mobs)
+        {
+            int k = Field.Cell(m.p);
+            m.next = heads[k];
+            heads[k] = m;
+        }
+        foreach (var m in mobs)
+        {
+            bool ranged = m.kind == 2;
+            m.cooldown -= Step;
+            m.flash -= Step;
+            m.age += Step;
+            Vector2 to = player - m.p;
+            float dist = to.magnitude;
+            bool canAttack = dist < (ranged ? 7.4f : 1.22f) && map.Sight(m.p, player);
+            Vector2 push = Vector2.zero;
+            {
+                int cell = Field.Cell(m.p);
+                foreach (int offset in nearby)
+                    for (var b = heads[cell + offset]; b != null; b = b.next)
+                        if (b != m)
+                            push += Repel(m, b);
+            }
+            if (dist < .85f)
+                push -= to.normalized * (.85f - dist) * 20;
+            Vector2 drive = Vector2.zero;
+            if (m.wind > 0)
+            {
+                if ((m.wind -= Step) <= 0)
+                {
+                    if (ranged && map.Sight(m.p, player))
+                        bolts.Add(new Bolt { p = m.p, v = m.face * 6.4f, hostile = true, life = 2.2f });
+                    if (!ranged)
+                    {
+                        Burst(m.p + m.face * .8f, red, 5);
+                        if (dist < 1.48f && Vector2.Dot(to.normalized, m.face) > .35f && map.Sight(m.p, player))
+                            Hurt(14);
+                    }
+                    m.cooldown = ranged ? 1.65f : .94f;
+                }
+            }
+            else
+            {
+                if (!canAttack)
+                {
+                    if ((tick + m.index) % 6 == 0 || m.dir == Vector2.zero)
+                        m.dir = map.Steer(m.p, player);
+                    drive = m.dir * (ranged ? 1.85f : 2.32f);
+                }
+                else if (m.cooldown <= 0)
+                    m.wind = ranged ? .66f : .38f;
+                else if (ranged && dist < 3)
+                    drive = -to.normalized * 1.45f;
+                m.face = canAttack ? to.normalized : m.dir;
+            }
+            m.move = Vector2.ClampMagnitude(drive + push + m.force, 5);
+            m.force *= .83f;
+        }
+        foreach (var m in mobs)
+            m.p = map.Slide(m.p, m.move * Step, .29f);
+    }
+    void Hurt(int n)
+    {
+        if (grace > 0 || hp <= 0 || rolling && rollTime >= cfg.immuneStart && rollTime <= cfg.immuneEnd)
+            return;
+        hp = Mathf.Max(stress > 0 ? 1 : 0, hp - n);
+        grace = cfg.hitGrace;
+        shake = cfg.shake;
+        Burst(player, red, 10);
+        if (hp == 0)
+        {
+            mode = Mode.End;
+            ending = 0;
+            rolling = false;
         }
     }
     void Projectiles()
@@ -169,6 +354,41 @@ public partial class Outpost : MonoBehaviour
                     stop = true;
                     Burst(b.p, gold, 3);
                     break;
+                }
+                if (b.hostile)
+                {
+                    if ((player - b.p).sqrMagnitude < .215f)
+                    {
+                        Hurt(10);
+                        stop = true;
+                    }
+                    if (hp <= 0)
+                        return;
+                    continue;
+                }
+                Mob victim = null;
+                float best = .21f;
+                foreach (var m in mobs)
+                {
+                    float d = (m.p - b.p).sqrMagnitude;
+                    if (d < best)
+                    {
+                        victim = m;
+                        best = d;
+                    }
+                }
+                if (victim == null)
+                    continue;
+                stop = true;
+                victim.flash = cfg.flash;
+                victim.force = b.v.normalized * cfg.knockback;
+                Burst(b.p, gold, 6);
+                if (--victim.hp == 0)
+                {
+                    kills++;
+                    mobs.Remove(victim);
+                    Release(victim);
+                    Burst(victim.p, red, 14);
                 }
             }
             if (stop)

@@ -114,6 +114,14 @@ public partial class Outpost
                 vNew.muzzle = part.gameObject;
         return vNew;
     }
+    void Release(Mob m)
+    {
+        if (m.view == null)
+            return;
+        m.view.body.SetActive(false);
+        pools[m.kind].Push(m.view);
+        m.view = null;
+    }
     static float Angle(Vector2 dir) => Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
     void Pose(View v, Vector2 pos, Vector2 face, int state, float age, Color tint)
     {
@@ -156,6 +164,31 @@ public partial class Outpost
         Stamp(ring, player, 1.28f, 1.28f, rolling ? paper : mint, -3);
         int state = hp <= 0 ? 4 : rolling ? 3 : shotAge < .15f ? 2 : velocity.sqrMagnitude > .1f ? 1 : 0;
         Pose(hero, player, rolling ? rollDir : aim, state, state == 4 ? ending : state == 3 ? rollTime / cfg.rollDuration * clips[3].length : state == 2 ? shotAge : clock, grace > cfg.hitGrace - cfg.flash ? red : Color.white);
+        foreach (var m in mobs)
+        {
+            if (!Visible(m.p))
+            {
+                Release(m);
+                continue;
+            }
+            m.view ??= Acquire(m.kind);
+            bool ranged = m.kind == 2;
+            Color c = ranged ? purple : red;
+            if (ranged)
+                Stamp(ring, m.p, 1.11f, 1.11f, purple, -4);
+            Stamp(dot, m.p, .96f, .91f, new Color(0, 0, 0, .29f), -5);
+            if (m.wind > 0)
+            {
+                float length = ranged ? 7 : 1.35f;
+                Stamp(pixel, m.p + m.face * length * .5f, length, ranged ? .045f : .32f, new Color(1, .22f, .14f, .61f), 3, Angle(m.face));
+                float size = .9f + m.wind;
+                Stamp(ring, m.p, size, size, c, 4);
+            }
+            int action = m.wind > 0 ? 2 : m.move.sqrMagnitude > .1f ? 1 : 0;
+            float age = m.wind > 0 ? (ranged ? .66f : .38f) - m.wind : m.age;
+            Color tint = m.flash > 0 ? red : Color.white;
+            Pose(m.view, m.p, m.face, action, age, tint);
+        }
         foreach (var b in bolts)
             if (Visible(b.p))
             {
