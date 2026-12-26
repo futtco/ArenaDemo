@@ -56,7 +56,7 @@ public partial class Outpost
                 Box(462, 556, 356, 42, ink);
                 Text(462, 556, 356, 42, toast, 18, gold);
             }
-            if (!bag && mode == Mode.Play)
+            if (!bag && mode == Mode.Play && test == "")
             {
                 var p = Event.current.mousePosition;
                 Box(p.x - 11, p.y - 1, 22, 2, paper);
@@ -136,6 +136,10 @@ public partial class Outpost
                 mode = Mode.Home;
             }
         }
-
+        if (test == "record" || test == "restore")
+        {
+            Box(368, 5, 544, 43, ink);
+            Text(368, 5, 544, 43, test == "restore" ? "重启客户端    /    从 SQLite 恢复背包" : bag ? "拾取完成    /    同类物资自动堆叠" : "行动演示    /    击败感染者并靠近掉落物", 18, gold);
+        }
     }
 }

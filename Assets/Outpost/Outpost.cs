@@ -17,7 +17,7 @@ public partial class Outpost : MonoBehaviour
         Home, Play, Pause, End
     }
     Mode mode;
-    bool bag, locked, won, rolling, fire;
+    bool bag, locked, won, rolling, fire, slow;
     Vector2 player, velocity, aim = Vector2.right, rollDir, input, center;
     float tap, clock, rollTime, cool, grace, shot, buffer, spawn, shake, toastTime, ending, shotAge, carry;
     string toast = "", error = "";
@@ -56,7 +56,7 @@ public partial class Outpost : MonoBehaviour
         SetupArt();
         try
         {
-            pack = new Pack("outpost");
+            SetupTest();
         }
         catch (System.Exception e) { error = "存档读取失败，已停止写入   " + e.Message; Debug.LogException(e); }
     }
@@ -114,7 +114,7 @@ public partial class Outpost : MonoBehaviour
     }
     void OnApplicationFocus(bool focus)
     {
-        if (!focus && mode == Mode.Play)
+        if (!focus && mode == Mode.Play && test == "")
         {
             mode = Mode.Pause;
             locked = true;
@@ -127,6 +127,7 @@ public partial class Outpost : MonoBehaviour
             return;
         float dt = Time.unscaledDeltaTime;
         fps = Mathf.Lerp(fps, 1 / Mathf.Max(dt, .0001f), .07f);
+        if (test == "")
         {
             if (Input.GetKeyDown(KeyCode.B) || Input.GetKeyDown(KeyCode.Tab))
             {
@@ -158,11 +159,13 @@ public partial class Outpost : MonoBehaviour
             if (mode == Mode.Play && !bag && Input.GetKeyDown(KeyCode.Space))
                 buffer = .12f;
         }
+        else
+            Drive(dt);
         Cursor.visible = bag || mode != Mode.Play;
         if (!bag && mode == Mode.Play)
         {
             carry += Mathf.Min(dt, .25f);
-            while (carry >= Step && mode == Mode.Play)
+            while (carry >= Step && mode == Mode.Play && !(test == "bench" && stage >= 4 && tick >= 120))
             {
                 carry -= Step;
                 Simulate();
@@ -181,7 +184,16 @@ public partial class Outpost : MonoBehaviour
         shot -= Step;
         shotAge += Step;
         toastTime -= Step;
-        aim = ((Vector2)cam.ScreenToWorldPoint(Input.mousePosition) - player).normalized;
+        if (test == "bench")
+        {
+            input = stage >= 4 ? Vector2.right : new Vector2(Mathf.Cos(clock * 1.6f), Mathf.Sin(clock * 1.6f));
+            aim = input;
+            fire = true;
+            if (stage >= 4 && tick == 1)
+                buffer = .12f;
+        }
+        if (test == "")
+            aim = ((Vector2)cam.ScreenToWorldPoint(Input.mousePosition) - player).normalized;
         if (aim.sqrMagnitude < .1f)
             aim = Vector2.right;
         if (buffer > 0 && cool <= 0 && !rolling)
@@ -290,6 +302,13 @@ public partial class Outpost : MonoBehaviour
             float dist = to.magnitude;
             bool canAttack = dist < (ranged ? 7.4f : 1.22f) && map.Sight(m.p, player);
             Vector2 push = Vector2.zero;
+            if (slow)
+            {
+                foreach (var b in mobs)
+                    if (b != m)
+                        push += Repel(m, b);
+            }
+            else
             {
                 int cell = Field.Cell(m.p);
                 foreach (int offset in nearby)
