@@ -1,0 +1,52 @@
+{
+  "items": [
+    {
+      "id": 101,
+      "title": "晶片",
+      "icon": "chip",
+      "limit": 10
+    },
+    {
+      "id": 102,
+      "title": "血清",
+      "icon": "vial",
+      "limit": 5
+    },
+    {
+      "id": 103,
+      "title": "通行证",
+      "icon": "card",
+      "limit": 1
+    }
+  ],
+  "drops": [
+    {
+      "ranged": false,
+      "id": 101,
+      "chance": 1,
+      "low": 2,
+      "high": 4
+    },
+    {
+      "ranged": false,
+      "id": 103,
+      "chance": 0.08,
+      "low": 1,
+      "high": 1
+    },
+    {
+      "ranged": true,
+      "id": 102,
+      "chance": 1,
+      "low": 1,
+      "high": 2
+    },
+    {
+      "ranged": true,
+      "id": 101,
+      "chance": 0.7,
+      "low": 2,
+      "high": 3
+    }
+  ]
+}
