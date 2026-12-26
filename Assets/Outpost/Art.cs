@@ -147,6 +147,24 @@ public partial class Outpost
         for (int i = 0; i < n; i++)
             fx.Add(new Spark { p = p, v = Random.insideUnitCircle * 5, color = c, life = Random.Range(.08f, .23f) });
     }
+    void Icon(Vector2 p, Goods item)
+    {
+        var c = ItemColor(item);
+        Stamp(dot, p, .68f, .68f, ink, 14);
+        Stamp(ring, p, .67f, .67f, c, 15);
+        if (item.icon == "chip")
+            Stamp(pixel, p, .26f, .26f, c, 16, 45);
+        else if (item.icon == "card")
+        {
+            Stamp(pixel, p, .39f, .27f, c, 16);
+            Stamp(pixel, p, .4f, .06f, ink, 17);
+        }
+        else
+        {
+            Stamp(pixel, p, .13f, .4f, c, 16);
+            Stamp(pixel, p, .4f, .13f, c, 16);
+        }
+    }
     void RenderGame(float dt)
     {
         used = 0;
@@ -189,6 +207,9 @@ public partial class Outpost
             Color tint = m.flash > 0 ? red : Color.white;
             Pose(m.view, m.p, m.face, action, age, tint);
         }
+        foreach (var l in loot)
+            if (Visible(l.p))
+                Icon(l.p + Vector2.up * (.06f * Mathf.Sin(clock * 4)), l.item);
         foreach (var b in bolts)
             if (Visible(b.p))
             {

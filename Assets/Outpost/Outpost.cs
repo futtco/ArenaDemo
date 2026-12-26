@@ -39,8 +39,13 @@ public partial class Outpost : MonoBehaviour
     {
         public Vector2 p, v; public bool hostile; public float life;
     }
+    class Loot
+    {
+        public Goods item; public int qty; public Vector2 p; public float retry;
+    }
     readonly List<Mob> mobs = new List<Mob>();
     readonly List<Bolt> bolts = new List<Bolt>();
+    readonly List<Loot> loot = new List<Loot>();
     readonly Mob[] heads = new Mob[Field.N];
     readonly int[] nearby = { 0, 1, -1, Field.W, -Field.W, Field.W + 1, Field.W - 1, 1 - Field.W, -1 - Field.W };
     void Start()
@@ -66,6 +71,7 @@ public partial class Outpost : MonoBehaviour
             Release(m);
         mobs.Clear();
         bolts.Clear();
+        loot.Clear();
         fx.Clear();
         player = velocity = input = center = Vector2.zero;
         aim = Vector2.right;
@@ -241,6 +247,8 @@ public partial class Outpost : MonoBehaviour
             mode = Mode.End;
             ending = 0;
         }
+        if (hp > 0)
+            Collect();
         for (int i = fx.Count - 1; i >= 0; i--)
         {
             var f = fx[i];
@@ -389,10 +397,34 @@ public partial class Outpost : MonoBehaviour
                     mobs.Remove(victim);
                     Release(victim);
                     Burst(victim.p, red, 14);
+                    foreach (var rule in pack.catalog.drops)
+                        if (rule.ranged == (victim.kind == 2) && Random.value < rule.chance)
+                            loot.Add(new Loot { p = victim.p, item = pack.catalog.Find(rule.id), qty = Random.Range(rule.low, rule.high + 1) });
                 }
             }
             if (stop)
                 bolts.RemoveAt(i);
         }
     }
+    void Collect()
+    {
+        for (int i = loot.Count - 1; i >= 0; i--)
+        {
+            var l = loot[i];
+            if ((player - l.p).sqrMagnitude > 1.15f || l.retry > clock || !map.Sight(player, l.p))
+                continue;
+            l.retry = clock + 1;
+            toastTime = 1.4f;
+            try
+            {
+                int left = pack.Add(l.item, l.qty);
+                toast = left > 0 ? "背包已满   剩余物品留在地面" : $"+{l.qty}   {l.item.title}    已入包";
+                l.qty = left;
+                if (left == 0)
+                    loot.RemoveAt(i);
+            }
+            catch (System.Exception e) { toast = "存档失败，物品已保留"; Debug.LogWarning(e.Message); }
+        }
+    }
 }
+
