@@ -94,6 +94,55 @@ public partial class Outpost
         hero = Acquire(0);
         font = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "Arial" }, 24);
     }
+    // Capture each pose once for crowded trials. Simulation stays at 60 Hz.
+    const int Frames = 10;
+    Sprite[] atlas;
+    void CacheCrowd()
+    {
+        if (atlas != null)
+            return;
+        const int side = 160;
+        var target = RenderTexture.GetTemporary(side, side, 24, RenderTextureFormat.ARGB32);
+        var sheet = new Texture2D(side * Frames, side * 6, TextureFormat.RGBA32, false);
+        var cameraObject = new GameObject("Pose cache");
+        var bake = cameraObject.AddComponent<Camera>();
+        bake.enabled = false;
+        bake.orthographic = true;
+        bake.orthographicSize = 1.35f;
+        bake.clearFlags = CameraClearFlags.SolidColor;
+        bake.backgroundColor = Color.clear;
+        bake.targetTexture = target;
+        var origin = new Vector2(100, 100);
+        cameraObject.transform.position = new Vector3(100, 100, -10);
+        var previous = RenderTexture.active;
+        atlas = new Sprite[6 * Frames];
+        for (int kind = 1; kind <= 2; kind++)
+        {
+            var actor = Acquire(kind);
+            for (int action = 0; action < 3; action++)
+            {
+                int row = (kind - 1) * 3 + action;
+                var clip = clips[kind * 5 + action];
+                for (int f = 0; f < Frames; f++)
+                {
+                    actor.sampled = -1;
+                    Pose(actor, origin, Vector2.right, action, clip.length * f / Frames, Color.white);
+                    bake.Render();
+                    RenderTexture.active = target;
+                    sheet.ReadPixels(new Rect(0, 0, side, side), side * f, side * row, false);
+                }
+            }
+            actor.body.SetActive(false);
+            pools[kind].Push(actor);
+        }
+        RenderTexture.active = previous;
+        bake.targetTexture = null;
+        RenderTexture.ReleaseTemporary(target);
+        Destroy(cameraObject);
+        sheet.Apply(false, true);
+        for (int i = 0; i < atlas.Length; i++)
+            atlas[i] = Sprite.Create(sheet, new Rect(i % Frames * side, i / Frames * side, side, side), Vector2.one * .5f, side / 2.7f, 0, SpriteMeshType.FullRect);
+    }
     View Acquire(int type)
     {
         if (pools[type].Count > 0)
@@ -189,7 +238,8 @@ public partial class Outpost
                 Release(m);
                 continue;
             }
-            m.view ??= Acquire(m.kind);
+            if (stress == 0)
+                m.view ??= Acquire(m.kind);
             bool ranged = m.kind == 2;
             Color c = ranged ? purple : red;
             if (ranged)
@@ -205,7 +255,15 @@ public partial class Outpost
             int action = m.wind > 0 ? 2 : m.move.sqrMagnitude > .1f ? 1 : 0;
             float age = m.wind > 0 ? (ranged ? .66f : .38f) - m.wind : m.age;
             Color tint = m.flash > 0 ? red : Color.white;
-            Pose(m.view, m.p, m.face, action, age, tint);
+            if (stress == 0)
+                Pose(m.view, m.p, m.face, action, age, tint);
+            else
+            {
+                float phase = age / clips[m.kind * 5 + action].length;
+                int idx = action == 2 ? Mathf.Min(Frames - 1, (int)(phase * Frames)) : (int)(phase * Frames) % Frames;
+                var sprite = atlas[((m.kind - 1) * 3 + action) * Frames + idx];
+                Stamp(sprite, m.p, 2.7f, 2.7f, tint, 1, Angle(m.face));
+            }
         }
         foreach (var l in loot)
             if (Visible(l.p))

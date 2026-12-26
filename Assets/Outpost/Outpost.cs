@@ -84,6 +84,8 @@ public partial class Outpost : MonoBehaviour
         kills = serial = tick = shots = 0;
         stress = n;
         mode = Mode.Play;
+        if (n > 0)
+            CacheCrowd();
         for (int i = 0; i < (n == 0 ? 6 : n); i++)
             Spawn();
     }

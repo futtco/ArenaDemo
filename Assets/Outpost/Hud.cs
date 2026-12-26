@@ -107,6 +107,13 @@ public partial class Outpost
                 bag = true;
             if (Button(314, 330, 182, "退出游戏"))
                 Application.Quit();
+            Text(120, 405, 380, 32, "压力测试     /     活跃敌人数", 16, gold, true);
+            for (int i = 0; i < 3; i++)
+            {
+                int n = i == 0 ? 100 : i == 1 ? 500 : 1000;
+                if (Button(120 + i * 129, 448, 118, n.ToString()))
+                    Begin(n);
+            }
             Text(120, 535, 390, 90, "WASD   移动       鼠标左键   连射\n空格   翻滚           靠近物资自动拾取\nB   背包                ESC   暂停", 17, muted, true);
         }
         else if (mode == Mode.Pause || mode == Mode.End && ending > .65f)
